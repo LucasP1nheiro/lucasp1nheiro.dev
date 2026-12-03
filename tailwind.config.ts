@@ -9,6 +9,10 @@ export default {
   ],
   theme: {
     extend: {
+      transitionTimingFunction: {
+        out: 'var(--ease-out)',
+        'in-out': 'var(--ease-in-out)',
+      },
       fontFamily: {
         serif: 'var(--font-serif)'
       },
@@ -59,16 +63,31 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
-      animation: {
-        shine: 'shine 6s linear infinite',
-      },
-      keyframes: {
-        shine: {
-          from: {
-            backgroundPosition: '0 0',
-          },
-          to: {
-            backgroundPosition: '-400% 0',
+      // Prose follows the theme tokens, so posts switch with light/dark mode.
+      typography: {
+        DEFAULT: {
+          css: {
+            '--tw-prose-body': 'hsl(var(--muted-foreground))',
+            '--tw-prose-headings': 'hsl(var(--foreground))',
+            '--tw-prose-lead': 'hsl(var(--muted-foreground))',
+            '--tw-prose-links': 'hsl(var(--primary))',
+            '--tw-prose-bold': 'hsl(var(--foreground))',
+            '--tw-prose-counters': 'hsl(var(--primary) / 0.7)',
+            '--tw-prose-bullets': 'hsl(var(--primary) / 0.5)',
+            '--tw-prose-hr': 'hsl(var(--border))',
+            '--tw-prose-quotes': 'hsl(var(--foreground))',
+            '--tw-prose-quote-borders': 'hsl(var(--primary) / 0.4)',
+            '--tw-prose-captions': 'hsl(var(--muted-foreground))',
+            '--tw-prose-code': 'hsl(var(--foreground))',
+            '--tw-prose-pre-code': 'hsl(var(--foreground))',
+            '--tw-prose-pre-bg': 'hsl(var(--muted))',
+            '--tw-prose-th-borders': 'hsl(var(--border))',
+            '--tw-prose-td-borders': 'hsl(var(--border))',
+            // Same link treatment as the home: faint underline that firms up on hover.
+            a: {
+              textDecorationColor: 'hsl(var(--primary) / 0.3)',
+              '&:hover': { textDecorationColor: 'hsl(var(--primary))' },
+            },
           },
         },
       },

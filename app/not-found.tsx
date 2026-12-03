@@ -1,33 +1,17 @@
-import { Button } from '@/components/ui/button';
-import Container from '@/components/ui/container';
-import { Home } from 'lucide-react';
 import Link from 'next/link';
-import { getLocale, getTranslations } from 'next-intl/server';
+import Container from '@/components/ui/container';
+import { Button } from '@/components/ui/button';
 
-export default async function NotFound() {
-  const locale = await getLocale();
-  const t = await getTranslations({ locale, namespace: 'NotFound' });
-
+export default function NotFound() {
   return (
     <Container>
-      <div className="min-h-screen flex flex-col items-center justify-center text-center space-y-6">
-        <div className="space-y-4">
-          <h1 className="text-8xl font-serif text-primary">404</h1>
-          <h2 className="text-4xl font-serif text-secondary-foreground dark:text-secondary">
-            {t('title')}
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-md">{t('description')}</p>
-        </div>
-
-        <div className="flex gap-4 flex-col sm:flex-row">
-          <Button asChild>
-            <Link href="/">
-              <Home />
-              {t('go_home')}
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <main className="py-24 text-center">
+        <h1 className="font-serif text-7xl text-foreground tabular-nums">404</h1>
+        <p className="mt-3 text-muted-foreground">This page doesn&apos;t exist.</p>
+        <Button asChild variant="outline" className="mt-8">
+          <Link href="/">Go home</Link>
+        </Button>
+      </main>
     </Container>
   );
 }
