@@ -56,11 +56,15 @@
     --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
     --tracking-normal: 0em;
     --spacing: 0.25rem;
+
+    /* Motion tokens. Built-in CSS easings are too weak for UI. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   }
 
   .dark {
     --background: 60 2.7027% 14.5098%;
-    --foreground: 46.1538 9.7744% 73.9216%;
+    --foreground: 46.1538 14% 86%;
     --card: 60 2.7027% 14.5098%;
     --card-foreground: 48 33.3333% 97.0588%;
     --popover: 60 2.1277% 18.4314%;
@@ -116,8 +120,171 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground overflow-y-scroll;
-    letter-spacing: var(--tracking-normal);
+
+  /* HTML Background: paint the document canvas, not only the body box,
+     so overscroll never reveals a white strip in dark mode. */
+  html {
+    @apply bg-background;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
+
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: var(--tracking-normal);
+    scrollbar-gutter: stable;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+  }
+}
+
+@layer utilities {
+  /* Image Outlines: a faint inner edge, painted over the image instead of around it. */
+  .image-outline {
+    outline: 1px solid rgb(0 0 0 / 0.1);
+    outline-offset: -1px;
+  }
+  .dark .image-outline {
+    outline-color: rgb(255 255 255 / 0.1);
+  }
+
+  /*
+   * List rows (writing, bookmarks, projects).
+   * Hover is a tens-per-day interaction, so the motion stays tiny:
+   * - background fades in fast (120ms) and out a bit slower (200ms), `ease` for color changes;
+   * - the arrow nudges 2px toward where the link goes, with a strong ease-out;
+   * - transitions (not keyframes) so a quick pass of the pointer retargets smoothly.
+   */
+  .row {
+    transition:
+      background-color 200ms ease,
+      transform 160ms var(--ease-out);
+  }
+  /* Press feedback. 0.99 instead of 0.97: the row is full-width, so a smaller
+     scale already reads as a press without the edges jumping. */
+  .row:active {
+    transform: scale(0.99);
+  }
+  /* Touch has no hover, so the press is the only feedback: show the tint there. */
+  @media (hover: none) {
+    .row:active {
+      background-color: hsl(var(--accent));
+      transition-duration: 0ms;
+    }
+  }
+  .row-arrow {
+    transition: transform 200ms var(--ease-out), color 200ms ease;
+  }
+
+  /* Gate hover: touch devices fire a sticky :hover on tap. */
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover {
+      background-color: hsl(var(--accent));
+      transition-duration: 120ms;
+    }
+    .row:hover .row-arrow {
+      transform: translate(2px, -2px);
+      color: hsl(var(--primary));
+    }
+  }
+
+  /* Back / forward arrows: same nudge, pointing where they go. */
+  .back-arrow {
+    transition: transform 200ms var(--ease-out);
+  }
+  .forward-arrow {
+    transition: transform 200ms var(--ease-out), color 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .back-arrow {
+      transform: translateX(-2px);
+    }
+    .group:hover .forward-arrow {
+      transform: translateX(2px);
+      color: hsl(var(--primary));
+    }
+  }
+
+  /*
+   * Page entrance: one stagger per page header, non-uniform delays
+   * (set per element with --enter-delay). Decorative only: the content is
+   * clickable from the first frame.
+   */
+  .enter {
+    animation: enter 300ms var(--ease-out) var(--enter-delay, 0ms) both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+      filter: blur(2px);
+    }
+  }
+
+  /*
+   * Tooltip (Radix). Scales from its trigger, 125ms ease-out.
+   * Once one tooltip is open, neighbours open instantly (data-state=instant-open).
+   * Exit is faster than enter. Keyframes here because Radix waits for
+   * `animationend` to unmount.
+   */
+  .tooltip {
+    transform-origin: var(--radix-tooltip-content-transform-origin);
+  }
+  .tooltip[data-state='delayed-open'] {
+    animation: tooltip-in 125ms var(--ease-out);
+  }
+  .tooltip[data-state='closed'] {
+    animation: tooltip-out 100ms var(--ease-out) forwards;
+  }
+  @keyframes tooltip-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes tooltip-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  /* Reduced motion: keep fades and color, drop movement, scale and blur. */
+  @media (prefers-reduced-motion: reduce) {
+    .row:hover .row-arrow,
+    .group:hover .back-arrow,
+    .group:hover .forward-arrow,
+    .row:active {
+      transform: none;
+    }
+    .enter {
+      animation-name: enter-fade;
+    }
+    .tooltip[data-state='delayed-open'] {
+      animation-name: fade-in;
+    }
+    .tooltip[data-state='closed'] {
+      animation-name: fade-out;
+    }
+  }
+  @keyframes enter-fade {
+    from { opacity: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes fade-out {
+    to { opacity: 0; }
+  }
+
 }
